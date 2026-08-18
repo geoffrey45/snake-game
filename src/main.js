@@ -1,7 +1,11 @@
 // Main Application Controller & UI Event Listeners
 
+import { inject } from '@vercel/analytics';
 import { soundManager } from './audio.js';
 import { SnakeEngine, SKINS, POWERUP_TYPES } from './snakeEngine.js';
+
+// Initialize Vercel Web Analytics
+inject();
 
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize Lucide icons
