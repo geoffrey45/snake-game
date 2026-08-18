@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐍</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>CYBER SNAKE // Arcade 2026</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Background Ambient Glow -->
+      <div class="glow-bg glow-1"></div>
+      <div class="glow-bg glow-2"></div>
+
+      <!-- Header Navigation Bar -->
+      <header class="app-header">
+        <div class="logo">
+          <span class="logo-icon">🐍</span>
+          <h1>CYBER<span class="text-neon">SNAKE</span></h1>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-sound" class="btn-icon" title="Toggle Mute">
+            <i data-lucide="volume-2"></i>
+          </button>
+          <button id="btn-leaderboard" class="btn-icon" title="Leaderboard">
+            <i data-lucide="trophy"></i>
+          </button>
+          <button id="btn-settings" class="btn-icon" title="Settings">
+            <i data-lucide="settings"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Game Dashboard -->
+      <main class="game-dashboard">
+        <!-- HUD Scoreboard -->
+        <div class="hud-bar">
+          <div class="hud-card">
+            <span class="hud-label">SCORE</span>
+            <span id="score-val" class="hud-value text-cyan">0</span>
+          </div>
+
+          <div class="hud-card">
+            <span class="hud-label">BEST</span>
+            <span id="high-score-val" class="hud-value text-gold">0</span>
+          </div>
+
+          <div id="combo-badge" class="combo-badge hidden">
+            <span id="combo-val">x2</span> COMBO!
+          </div>
+
+          <div id="timetrial-box" class="hud-card hidden">
+            <span class="hud-label">TIME LEFT</span>
+            <span id="time-val" class="hud-value text-pink">60s</span>
+          </div>
+        </div>
+
+        <!-- Active Power-ups Bar -->
+        <div id="powerup-bar" class="powerup-bar"></div>
+
+        <!-- Canvas Container -->
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" width="600" height="600"></canvas>
+
+          <!-- Start Screen Overlay -->
+          <div id="start-overlay" class="overlay-panel">
+            <h2 class="menu-title">NEON ARCADE</h2>
+            <p class="menu-sub">Control the cyber serpent, collect dynamic power-ups, and set high scores.</p>
+
+            <div class="config-grid">
+              <div class="config-group">
+                <label>GAME MODE</label>
+                <div class="btn-toggle-group" id="mode-selector">
+                  <button class="btn-toggle active" data-value="classic">CLASSIC</button>
+                  <button class="btn-toggle" data-value="arcade">ARCADE</button>
+                  <button class="btn-toggle" data-value="timetrial">TIME TRIAL</button>
+                </div>
+              </div>
+
+              <div class="config-group">
+                <label>DIFFICULTY</label>
+                <div class="btn-toggle-group" id="diff-selector">
+                  <button class="btn-toggle" data-value="easy">CHILL</button>
+                  <button class="btn-toggle active" data-value="normal">NORMAL</button>
+                  <button class="btn-toggle" data-value="hard">HARD</button>
+                  <button class="btn-toggle" data-value="insane">INSANE</button>
+                </div>
+              </div>
+
+              <div class="config-group">
+                <label>SNAKE SKIN</label>
+                <div class="skin-picker" id="skin-picker">
+                  <div class="skin-card active" data-skin="neon">
+                    <div class="skin-preview neon-prev"></div>
+                    <span>Neon</span>
+                  </div>
+                  <div class="skin-card" data-skin="rainbow">
+                    <div class="skin-preview rainbow-prev"></div>
+                    <span>Rainbow</span>
+                  </div>
+                  <div class="skin-card" data-skin="matrix">
+                    <div class="skin-preview matrix-prev"></div>
+                    <span>Matrix</span>
+                  </div>
+                  <div class="skin-card" data-skin="gold">
+                    <div class="skin-preview gold-prev"></div>
+                    <span>Gold</span>
+                  </div>
+                  <div class="skin-card" data-skin="lava">
+                    <div class="skin-preview lava-prev"></div>
+                    <span>Lava</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="config-group toggle-row">
+                <label for="wrap-walls-toggle">PASS-THROUGH WALLS</label>
+                <input type="checkbox" id="wrap-walls-toggle" class="custom-switch" />
+              </div>
+            </div>
+
+            <button id="btn-start-game" class="btn-primary">
+              <i data-lucide="play"></i> START GAME
+            </button>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div id="pause-overlay" class="overlay-panel hidden">
+            <h2 class="overlay-heading text-cyan">GAME PAUSED</h2>
+            <div class="pause-actions">
+              <button id="btn-resume" class="btn-primary">
+                <i data-lucide="play"></i> RESUME
+              </button>
+              <button id="btn-restart-paused" class="btn-secondary">
+                <i data-lucide="rotate-ccw"></i> RESTART
+              </button>
+              <button id="btn-quit" class="btn-secondary">
+                <i data-lucide="home"></i> MAIN MENU
+              </button>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="gameover-overlay" class="overlay-panel hidden">
+            <h2 class="overlay-heading text-pink">GAME OVER</h2>
+            <p id="gameover-reason" class="gameover-sub">Ran into wall</p>
+
+            <div class="gameover-stats">
+              <div class="stat-box">
+                <span class="stat-val" id="final-score">0</span>
+                <span class="stat-lbl">FINAL SCORE</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="final-apples">0</span>
+                <span class="stat-lbl">APPLES</span>
+              </div>
+            </div>
+
+            <div class="initials-box">
+              <label for="player-initials">ENTER INITIALS FOR LEADERBOARD:</label>
+              <input type="text" id="player-initials" maxlength="3" placeholder="CYB" />
+            </div>
+
+            <div class="gameover-actions">
+              <button id="btn-save-score" class="btn-primary">
+                <i data-lucide="save"></i> SUBMIT & REPLAY
+              </button>
+              <button id="btn-play-again" class="btn-secondary">
+                <i data-lucide="rotate-ccw"></i> REPLAY NOW
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Virtual D-Pad Touch Controls -->
+        <div class="mobile-controls">
+          <div class="dpad">
+            <button id="dpad-up" class="dpad-btn up"><i data-lucide="chevron-up"></i></button>
+            <button id="dpad-left" class="dpad-btn left"><i data-lucide="chevron-left"></i></button>
+            <button id="dpad-right" class="dpad-btn right"><i data-lucide="chevron-right"></i></button>
+            <button id="dpad-down" class="dpad-btn down"><i data-lucide="chevron-down"></i></button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Leaderboard Modal -->
+      <div id="leaderboard-modal" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3><i data-lucide="trophy" class="text-gold"></i> TOP CYBER PILOTS</h3>
+            <button id="close-leaderboard" class="btn-close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <ul id="leaderboard-list" class="leaderboard-list">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Side Modal -->
+      <div id="settings-modal" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3><i data-lucide="settings" class="text-cyan"></i> GAME SETTINGS</h3>
+            <button id="close-settings" class="btn-close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="setting-item">
+              <label>Audio Volume</label>
+              <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3" />
+            </div>
+            <div class="setting-item">
+              <label>Grid Size</label>
+              <select id="grid-size-select">
+                <option value="15">Small (15x15)</option>
+                <option value="20" selected>Standard (20x20)</option>
+                <option value="25">Large (25x25)</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label>Controls Hint</label>
+              <p class="controls-hint">Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to steer. Press <strong>P</strong> or <strong>Space</strong> to pause.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
